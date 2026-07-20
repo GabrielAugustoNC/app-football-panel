@@ -109,3 +109,27 @@ Isso alimenta:
 - Cores e nomes das ligas: `server/src/config.js` → objeto `LEAGUES`.
 - Competições da Seleção: `server/src/config.js` → `COMPETICOES_INTERNACIONAIS`.
 - Identidade visual (paleta, tipografia, ticker): `client/styles.css`.
+
+## Subindo para o GitHub
+
+O repositório já vem inicializado (`git init` + primeiro commit) e com um
+`.gitignore` cuidando do que **não** deve ir para o Git:
+
+- `server/node_modules/` (reinstalado com `npm install`)
+- `server/.env` (contém seu token pessoal da football-data.org — nunca versione isso)
+- `server/data/*.txt` (dados locais dos clubes seguidos; cada instalação gera o seu)
+
+Para publicar num repositório remoto:
+
+```bash
+git remote add origin git@github.com:SEU_USUARIO/central-do-futebol.git
+git branch -M main
+git push -u origin main
+```
+
+Se preferir HTTPS em vez de SSH, use
+`https://github.com/SEU_USUARIO/central-do-futebol.git` no `git remote add`.
+
+> Dica: depois de clonar em outra máquina, o passo a passo continua o mesmo
+> da seção "Como rodar" acima — criar o `.env` a partir do `.env.example` e
+> rodar `npm install`.
