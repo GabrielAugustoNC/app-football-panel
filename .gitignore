@@ -1,0 +1,17 @@
+# Dependências
+node_modules/
+npm-debug.log*
+package-lock.json
+
+# Variáveis de ambiente (contém o token da football-data.org)
+server/.env
+.env
+
+# Dados locais do usuário (clubes seguidos) — cada instalação gera o seu
+server/data/*.txt
+
+# Sistema operacional / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

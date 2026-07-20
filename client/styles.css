@@ -1,0 +1,418 @@
+/* ===== Tokens ===== */
+:root {
+  --bg: #0B0E14;
+  --surface: #131826;
+  --surface-raised: #1A2032;
+  --line: #232A3D;
+  --text: #E7EBF3;
+  --text-muted: #8992A6;
+
+  --la-liga: #F1B92B;
+  --la-liga-deep: #E1000F;
+  --premier: #38BDF8;
+  --premier-deep: #0B4F6C;
+  --brasileirao: #1FCB6B;
+  --brasileirao-deep: #009C3B;
+
+  --selecao-bg: #06231A;
+  --selecao-verde: #1FCB6B;
+  --selecao-amarelo: #FFDF3E;
+  --selecao-azul: #3E5FCB;
+
+  --font-display: 'Bebas Neue', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SFMono-Regular', monospace;
+
+  --radius: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+h1, h2, h3 { font-family: var(--font-display); letter-spacing: 0.02em; margin: 0; }
+
+/* ===== Ticker (assinatura visual) ===== */
+.ticker {
+  background: #05070C;
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+  white-space: nowrap;
+  height: 40px;
+  display: flex;
+  align-items: center;
+}
+.ticker__track {
+  display: inline-flex;
+  gap: 3rem;
+  padding-left: 100%;
+  animation: ticker-scroll 32s linear infinite;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--selecao-verde);
+}
+.ticker__track:hover { animation-play-state: paused; }
+.ticker__empty { color: var(--text-muted); padding-left: 1.5rem; }
+@keyframes ticker-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+.ticker-item b { color: var(--text); font-weight: 500; }
+
+/* ===== Topbar ===== */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.1rem 2rem;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  background: rgba(11, 14, 20, 0.92);
+  backdrop-filter: blur(10px);
+  z-index: 20;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.topbar__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+}
+.topbar__name em { font-style: normal; color: var(--brasileirao); }
+.topbar__nav {
+  display: flex;
+  gap: 1.75rem;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+.topbar__nav a {
+  text-decoration: none;
+  color: var(--text-muted);
+  padding-bottom: 3px;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+}
+.topbar__nav a:hover { color: var(--text); border-color: var(--line); }
+.topbar__nav-selecao { color: var(--selecao-amarelo) !important; }
+
+/* ===== Hero ===== */
+.hero {
+  padding: 4.5rem 2rem 3rem;
+  max-width: 780px;
+}
+.hero__eyebrow {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.75rem;
+  color: var(--brasileirao);
+  margin: 0 0 1rem;
+}
+.hero__title {
+  font-size: clamp(2.6rem, 6vw, 4.2rem);
+  line-height: 0.98;
+}
+.hero__lede {
+  color: var(--text-muted);
+  font-size: 1.05rem;
+  max-width: 46ch;
+  margin-top: 1.2rem;
+}
+
+/* ===== Seções de liga ===== */
+/* ===== Abas de liga ===== */
+.liga-tabs {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0 2rem 1.6rem;
+  flex-wrap: wrap;
+}
+.liga-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 0.55rem 1.2rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+.liga-tab:hover { color: var(--text); border-color: var(--tab-cor, var(--brasileirao)); }
+.liga-tab[aria-selected="true"] {
+  color: #0B0E14;
+  background: var(--tab-cor, var(--brasileirao));
+  border-color: var(--tab-cor, var(--brasileirao));
+}
+
+.liga-section--oculta { display: none; }
+
+.ligas-container { display: flex; flex-direction: column; gap: 2.5rem; padding-bottom: 1rem; }
+
+.liga-section { padding: 0 2rem; }
+.liga-section__band {
+  border-left: 4px solid var(--liga-cor, var(--brasileirao));
+  padding: 0.4rem 0 0.4rem 1.1rem;
+  margin-bottom: 1.4rem;
+}
+.liga-section__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--liga-cor, var(--brasileirao));
+  margin: 0 0 0.2rem;
+}
+.liga-section__title { font-size: 1.9rem; }
+.liga-section__temporada { color: var(--text-muted); font-size: 0.85rem; margin: 0.3rem 0 0; font-family: var(--font-mono); }
+
+/* Linha de clubes seguidos: flex (não grid) para não deixar "colunas fantasmas"
+   vazias quando poucos clubes são seguidos — cada card tem largura própria e
+   quebra linha normalmente, sem esticar para preencher o container inteiro. */
+.seguidos-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  margin-bottom: 1.1rem;
+}
+.seguidos-row .clube-card { flex: 0 1 220px; }
+
+/* Grid "cheio" usado dentro do modal, onde há muitos clubes para preencher a área */
+.clubes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 0.9rem;
+}
+
+.clube-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.1rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  transition: border-color 0.15s, transform 0.15s;
+}
+.clube-card:hover { border-color: var(--liga-cor, var(--brasileirao)); transform: translateY(-2px); }
+
+.clube-card__seguir {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.7rem;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0.3rem;
+  border-radius: 8px;
+  transition: color 0.15s, background 0.15s;
+}
+.clube-card__seguir:hover { background: var(--surface-raised); color: var(--text); }
+.clube-card__seguir[aria-pressed="true"] { color: var(--liga-cor, #F1B92B); }
+
+.clube-card__escudo { width: 44px; height: 44px; object-fit: contain; }
+.clube-card__nome { font-weight: 600; font-size: 0.95rem; }
+
+.clube-card__proximo {
+  border-top: 1px dashed var(--line);
+  padding-top: 0.6rem;
+  width: 100%;
+  font-size: 0.78rem;
+}
+.clube-card__proximo-label {
+  margin: 0;
+  color: var(--liga-cor, var(--brasileirao));
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.65rem;
+}
+.clube-card__proximo-confronto { margin: 0.25rem 0 0.15rem; font-weight: 500; }
+.clube-card__proximo-data { margin: 0; color: var(--text-muted); font-family: var(--font-mono); }
+
+.clube-card__erro, .liga-section__erro {
+  color: #FF8A80;
+  font-size: 0.85rem;
+  font-family: var(--font-mono);
+}
+
+.liga-section__vazio {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  font-style: italic;
+  margin: 0 0 1rem;
+}
+
+.btn-adicionar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: transparent;
+  border: 1px dashed var(--line);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 0.55rem 1.1rem;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+.btn-adicionar:hover {
+  border-color: var(--liga-cor, var(--brasileirao));
+  color: var(--text);
+  background: var(--surface);
+}
+
+/* ===== Modal de escolha de clubes ===== */
+.modal-clubes {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 0;
+  width: min(880px, 92vw);
+  max-height: 82vh;
+}
+.modal-clubes::backdrop {
+  background: rgba(4, 6, 10, 0.72);
+  backdrop-filter: blur(2px);
+}
+.modal-clubes__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.4rem 1.6rem 1rem;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+}
+.modal-clubes__eyebrow {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.7rem;
+  color: var(--liga-cor, var(--brasileirao));
+  margin: 0 0 0.3rem;
+}
+.modal-clubes__header h3 { font-size: 1.6rem; }
+.modal-clubes__fechar {
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
+  color: var(--text-muted);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  flex: none;
+}
+.modal-clubes__fechar:hover { color: var(--text); border-color: var(--liga-cor, var(--brasileirao)); }
+.modal-clubes__grid {
+  padding: 1.4rem 1.6rem 1.8rem;
+  overflow-y: auto;
+  max-height: calc(82vh - 88px);
+}
+
+/* ===== Seleção ===== */
+.selecao {
+  margin-top: 3rem;
+  background: radial-gradient(ellipse at top left, #0B3B24 0%, var(--selecao-bg) 55%);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 3.5rem 2rem;
+}
+.selecao__header { max-width: 640px; margin-bottom: 2.2rem; }
+.selecao__eyebrow {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.75rem;
+  color: var(--selecao-amarelo);
+  margin: 0 0 0.6rem;
+}
+.selecao__title { font-size: 2.6rem; color: #fff; }
+.selecao__sub { color: #B9C9C0; margin-top: 0.7rem; }
+
+.selecao__grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 2.5rem;
+}
+@media (max-width: 860px) {
+  .selecao__grid { grid-template-columns: 1fr; }
+}
+
+.section-label {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  color: var(--selecao-amarelo);
+  margin: 0 0 1rem;
+}
+
+.jogos-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.7rem; }
+.jogo-item {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: var(--radius);
+  padding: 0.9rem 1.1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+.jogo-item__confronto { font-weight: 600; }
+.jogo-item__competicao { color: var(--selecao-verde); font-size: 0.75rem; font-family: var(--font-mono); }
+.jogo-item__data { font-family: var(--font-mono); font-size: 0.82rem; color: #B9C9C0; text-align: right; white-space: nowrap; }
+
+.skeleton, .aviso {
+  color: #B9C9C0;
+  font-size: 0.88rem;
+  font-family: var(--font-mono);
+}
+
+.competicoes-grid { display: flex; flex-direction: column; gap: 0.9rem; }
+.competicao-card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: var(--radius);
+  padding: 1rem 1.2rem;
+}
+.competicao-card__nome { font-weight: 700; color: #fff; margin: 0 0 0.3rem; }
+.competicao-card__meta { margin: 0; font-size: 0.82rem; color: #B9C9C0; }
+.competicao-card__periodo { margin: 0.35rem 0 0; font-family: var(--font-mono); font-size: 0.8rem; color: var(--selecao-amarelo); }
+
+/* ===== Rodapé ===== */
+.rodape {
+  text-align: center;
+  padding: 2.2rem;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+/* Utilitário: cor de acento por liga, definida inline via style="--liga-cor:" */

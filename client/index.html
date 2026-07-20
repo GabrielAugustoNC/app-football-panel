@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Central do Futebol — Clubes e Seleção</title>
+<meta name="description" content="Acompanhe clubes de LaLiga, Premier League e Brasileirão, além dos próximos jogos e competições da Seleção Brasileira." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div id="ticker" class="ticker" aria-label="Próximos jogos dos clubes seguidos">
+  <div class="ticker__track" id="tickerTrack">
+    <span class="ticker__empty">Siga um clube em qualquer liga abaixo para ver o próximo jogo dele aqui ⚽</span>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="topbar__brand">
+    <span class="topbar__mark">⚽</span>
+    <span class="topbar__name">Central<em>do</em>Futebol</span>
+  </div>
+  <nav class="topbar__nav" id="mainNav">
+    <a href="#ligaTabs" data-tab-liga="PD">LaLiga</a>
+    <a href="#ligaTabs" data-tab-liga="PL">Premier League</a>
+    <a href="#ligaTabs" data-tab-liga="BSA">Brasileirão</a>
+    <a href="#selecao" class="topbar__nav-selecao">Seleção</a>
+  </nav>
+</header>
+
+<main id="app">
+
+  <section class="hero">
+    <p class="hero__eyebrow">Dados ao vivo · atualizados diretamente da fonte</p>
+    <h1 class="hero__title">Três ligas.<br>Um só painel.</h1>
+    <p class="hero__lede">Escolha os clubes que importam para você em LaLiga, Premier League e Brasileirão — e nunca mais perca um jogo da Seleção.</p>
+  </section>
+
+  <div class="liga-tabs" id="ligaTabs" role="tablist" aria-label="Selecionar liga"></div>
+
+<div id="ligasContainer" class="ligas-container">
+  <!-- Seções de liga inseridas via JS (app.js) -->
+</div>
+
+  <section id="selecao" class="selecao">
+    <div class="selecao__header">
+      <p class="selecao__eyebrow">Módulo especial</p>
+      <h2 class="selecao__title">Seleção Brasileira</h2>
+      <p class="selecao__sub">Próximos compromissos da equipe masculina e as grandes competições do calendário internacional.</p>
+    </div>
+
+    <div class="selecao__grid">
+      <div class="selecao__jogos">
+        <h3 class="section-label">Próximos jogos</h3>
+        <ul id="selecaoJogos" class="jogos-lista">
+          <li class="skeleton">Carregando próximos jogos…</li>
+        </ul>
+      </div>
+
+      <div class="selecao__competicoes">
+        <h3 class="section-label">Competições masculinas</h3>
+        <div id="selecaoCompeticoes" class="competicoes-grid">
+          <!-- Cartões de competição inseridos via JS -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="rodape">
+    <p>Dados de clubes, temporada e jogos via <a href="https://www.football-data.org" target="_blank" rel="noopener">football-data.org</a>. Clubes seguidos ficam salvos neste navegador.</p>
+  </footer>
+
+</main>
+
+<template id="tpl-liga-section">
+  <section class="liga-section">
+    <div class="liga-section__band">
+      <p class="liga-section__eyebrow"></p>
+      <h2 class="liga-section__title"></h2>
+      <p class="liga-section__temporada"></p>
+    </div>
+    <div class="liga-section__seguidos seguidos-row"></div>
+    <p class="liga-section__vazio" hidden>Você ainda não segue nenhum clube desta liga.</p>
+    <button class="btn-adicionar" type="button">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      Escolher clubes
+    </button>
+  </section>
+</template>
+
+<dialog id="modalClubes" class="modal-clubes">
+  <div class="modal-clubes__header">
+    <div>
+      <p class="modal-clubes__eyebrow" id="modalClubesEyebrow"></p>
+      <h3 id="modalClubesTitulo"></h3>
+    </div>
+    <button class="modal-clubes__fechar" type="button" aria-label="Fechar">✕</button>
+  </div>
+  <div class="modal-clubes__grid clubes-grid" id="modalClubesGrid"></div>
+</dialog>
+
+<template id="tpl-clube-card">
+  <article class="clube-card">
+    <button class="clube-card__seguir" type="button" aria-pressed="false" title="Seguir clube">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-4-6.3 4 1.7-7L2 9.2l7.1-.6L12 2z" fill="currentColor"/></svg>
+    </button>
+    <img class="clube-card__escudo" alt="" width="52" height="52" loading="lazy" />
+    <div class="clube-card__nome"></div>
+    <div class="clube-card__proximo" hidden>
+      <p class="clube-card__proximo-label">Próximo jogo</p>
+      <p class="clube-card__proximo-confronto"></p>
+      <p class="clube-card__proximo-data"></p>
+    </div>
+  </article>
+</template>
+
+<script src="app.js"></script>
+</body>
+</html>
