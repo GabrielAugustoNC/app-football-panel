@@ -1,135 +1,104 @@
-# Central do Futebol
+A portal for following clubs from **La Liga**, the **Premier League**, and the **Brasileirão Série A**,
+plus a section dedicated to the **Brazilian men's national team** (covering upcoming matches
+and major tournaments: the World Cup, Copa América, and the Olympic Games).
 
-Portal para acompanhar clubes de **LaLiga**, **Premier League** e **Brasileirão Série A**,
-além de um módulo dedicado à **Seleção Brasileira masculina** (próximos jogos e as
-principais competições: Copa do Mundo, Copa América e Jogos Olímpicos).
-
-Todos os dados de clubes e jogos são buscados em tempo real na
-[football-data.org](https://www.football-data.org) — nada fica "hardcoded" nem
-pré-carregado; a cada visita/atualização o backend consulta a fonte novamente
-(com um cache curto em memória só para não estourar o limite de requisições).
+All club and match data is fetched in real-time from
+[football-data.org](https://www.football-data.org) — nothing is hardcoded or
+pre-loaded; the backend queries the source anew with every visit/refresh
+(utilizing a short-lived in-memory cache to avoid exceeding request limits).
 
 ## Stack
 
 - **Backend:** Node.js + Express (`server/`)
-- **Frontend:** HTML + CSS + JavaScript puro, sem build step (`client/`)
-- **Fonte de dados:** football-data.org API v4
+- **Frontend:** HTML + CSS + vanilla JavaScript, with no build step (`client/`)
+- **Data Source:** football-data.org API v4
 
-## Como rodar
+## How to run
 
-1. Crie uma chave gratuita em https://www.football-data.org/client/register
-   (plano free já cobre LaLiga, Premier League, Brasileirão e Copa do Mundo).
-2. Configure o backend:
-   ```bash
-   cd server
-   cp .env.example .env
-   # edite .env e cole seu token em FOOTBALL_DATA_TOKEN
-   npm install
-   npm start
-   ```
-3. Abra http://localhost:3000 — o próprio Express já serve o frontend, não
-   precisa de um segundo processo.
-
-## Estrutura
+1. Obtain a free API key at https://www.football-data.org/client/register
+(the free tier covers La Liga, the Premier League, the Brasileirão, and the World Cup).
+2. Set up the backend:
+```bash
+cd server
+cp .env.example .env
+# edit .env and paste your token into FOOTBALL_DATA_TOKEN
+npm install
+npm start
+```
+3. Open http://localhost:3000 — the Express server handles the frontend as well,
+so no separate process is required. ## Structure
 
 ```
 server/
-  src/
-    config.js              # ligas, cores, competições internacionais
-    index.js                # servidor Express (API + estáticos)
-    services/
-      footballDataClient.js # cliente HTTP com tratamento de erros/rate limit
-      ligaService.js         # clubes por liga + próximos jogos por clube
-      selecaoService.js      # resolve o time da Seleção e busca seus jogos
-    routes/
-      ligas.js, clubes.js, selecao.js
-    util/cache.js            # cache em memória com TTL
+src/
+config.js              # leagues, colors, international competitions
+index.js                # Express server (API + static files)
+services/
+footballDataClient.js # HTTP client with error handling/rate limiting
+ligaService.js         # clubs by league + upcoming matches per club
+selecaoService.js      # handles the national team and fetches its matches
+routes/
+ligas.js, clubes.js, selecao.js
+util/cache.js            # in-memory cache with TTL
 client/
-  index.html, styles.css, app.js
+index.html, styles.css, app.js
 ```
 
-## Endpoints da API
+## API Endpoints
 
-| Rota | Descrição |
+| Route | Description |
 |---|---|
-| `GET /api/ligas` | Lista as 3 ligas suportadas |
-| `GET /api/ligas/:codigo/clubes` | Clubes da 1ª divisão na temporada atual (`PD`, `PL`, `BSA`) |
-| `GET /api/clubes/:id/jogos?limite=5` | Próximos jogos agendados de um clube |
-| `GET /api/selecao/jogos` | Próximos jogos anunciados da Seleção Brasileira |
-| `GET /api/selecao/competicoes` | Copa do Mundo, Copa América e Olimpíadas (masculino) |
-| `GET /api/seguidos` | Lista os clubes seguidos |
-| `POST /api/seguidos` | Adiciona um clube aos seguidos (`{ id, liga, nome, nomeCurto, escudo }`) |
-| `DELETE /api/seguidos/:id` | Remove um clube dos seguidos |
+| `GET /api/ligas` | Lists the 3 supported leagues |
+| `GET /api/ligas/:codigo/clubes` | First-division clubs for the current season (`PD`, `PL`, `BSA`) |
+| `GET /api/clubes/:id/jogos?limite=5` | Upcoming scheduled matches for a specific club |
+| `GET /api/selecao/jogos` | Upcoming scheduled matches for the Brazilian national team |
+| `GET /api/selecao/competicoes` | World Cup, Copa América, and the Olympics (men's) |
+| `GET /api/seguidos` | Lists the clubs you follow |
+| `POST /api/seguidos` | Adds a club to your followed list (`{ id, liga, nome, nomeCurto, escudo }`) |
+| `DELETE /api/seguidos/:id` | Removes a club from your followed list |
 
-## Como funciona o "seguir clube"
+## How the "follow a club" feature works
 
-As três ligas ficam organizadas em **abas** (LaLiga / Premier League /
-Brasileirão) — só uma fica visível por vez, o que evita a tela ficar com
-espaços vazios enormes quando você segue poucos clubes. Os links no topo da
-página também abrem a aba correspondente.
+The three leagues are organized into **tabs** (La Liga / Premier League /
+Brasileirão) — only one is visible at a time. This prevents the screen from
+having large, empty spaces when you only follow a few clubs. The links at the top of the
+page also open the corresponding tab.
 
-Dentro de cada aba, você escolhe quais clubes quer acompanhar através do
-botão **"Escolher clubes"**, que abre um modal com todos os clubes daquela
-liga.
+Within each tab, you can select which clubs you wish to follow using the
+**"Choose clubs"** button, which opens a modal containing all the clubs in that
+league.
 
-A lista de seguidos é salva no backend, em texto puro, no arquivo
-`server/data/seguidos.txt` (um array JSON simples — sem banco de dados).
-Isso alimenta:
+The list of followed clubs is saved on the backend as plain text in the file
+`server/data/seguidos.txt` (a simple JSON array—no database is used).
+This data powers:
 
-- a **seção da liga**, que passa a mostrar só os clubes seguidos (com botão
-  para abrir o modal e seguir mais);
-- o **card do clube**, com o próximo jogo;
-- a **fita no topo da página** ("ticker"), com o próximo compromisso de todos
-  os clubes seguidos, atualizada sempre que a lista muda.
+- the **league section**, which displays only the clubs you have chosen to follow
+(including a button to open the modal and add more);
+- the **club card**, which shows the next upcoming match;
+- the **ticker at the top of the page**, which displays the next scheduled match
+for all followed clubs and updates whenever the list changes.
 
-> Como é um arquivo único no servidor, os clubes seguidos são os mesmos para
-> quem acessar o portal (não há login/usuários separados). Para múltiplos
-> usuários seria necessário trocar por um banco de dados com autenticação.
+> Since this is a single file on the server, the list of followed clubs is the
+> same for everyone accessing the portal (there is no login or individual user
+> system). Supporting multiple users would require switching to a database
+> with authentication.
 
-## Limitações conhecidas da fonte de dados (importante)
+## Known limitations of the data source (important)
 
-- O plano **gratuito** da football-data.org cobre LaLiga, Premier League,
-  Brasileirão e a Copa do Mundo — por isso essas competições funcionam sem
-  custo. Caso a API responda "recurso não disponível no plano atual", é sinal
-  de token ausente/inválido ou de um endpoint fora do plano contratado.
-- A **Seleção Brasileira** é localizada dinamicamente (o time é procurado
-  dentro do elenco de participantes da Copa do Mundo/Libertadores no
-  catálogo da API), pois não existe um endpoint fixo de "seleções nacionais".
-  Fora de janelas de Copa/Eliminatórias, é possível que a API não retorne o
-  time; nesse caso o frontend mostra um aviso claro em vez de quebrar.
-- **Copa América** e **Jogos Olímpicos** não têm cobertura estável de
-  calendário na football-data.org gratuita. O módulo já está preparado para
-  plugar outra fonte (ou um plano pago) bastando preencher o campo
-  `codigoFootballData` de cada competição em `server/src/config.js` e ajustar
-  `selecaoService.js`; enquanto isso, o card mostra a edição e o período
-  previstos.
+- The **free** tier of football-data.org covers LaLiga, the Premier League,
+the Brasileirão, and the World Cup—which is why these competitions are
+available at no cost. If the API returns a "resource not available in the
+current plan" error, it indicates that the token is missing or invalid, or
+that the requested endpoint is not included in the current plan.
+- The **Brazilian National Team** is located dynamically (the team is searched
+for within the list of participants for the World Cup or Libertadores in the
+API catalog), as there is no dedicated, static endpoint for "national teams." 
+Outside of World Cup or qualifying windows, the API may not return the
+team; in such cases, the frontend displays a clear notification instead of
+breaking. - **Copa América** and the **Olympic Games** do not have consistent schedule coverage in the free version of football-data.org. The module is already set up to integrate another source (or a paid plan)—you simply need to populate the `codigoFootballData` field for each competition in `server/src/config.js` and make adjustments to `selecaoService.js`. In the meantime, the card displays the expected edition and timeframe.
 
-## Personalização rápida
+## Quick Customization
 
-- Cores e nomes das ligas: `server/src/config.js` → objeto `LEAGUES`.
-- Competições da Seleção: `server/src/config.js` → `COMPETICOES_INTERNACIONAIS`.
-- Identidade visual (paleta, tipografia, ticker): `client/styles.css`.
-
-## Subindo para o GitHub
-
-O repositório já vem inicializado (`git init` + primeiro commit) e com um
-`.gitignore` cuidando do que **não** deve ir para o Git:
-
-- `server/node_modules/` (reinstalado com `npm install`)
-- `server/.env` (contém seu token pessoal da football-data.org — nunca versione isso)
-- `server/data/*.txt` (dados locais dos clubes seguidos; cada instalação gera o seu)
-
-Para publicar num repositório remoto:
-
-```bash
-git remote add origin git@github.com:SEU_USUARIO/central-do-futebol.git
-git branch -M main
-git push -u origin main
-```
-
-Se preferir HTTPS em vez de SSH, use
-`https://github.com/SEU_USUARIO/central-do-futebol.git` no `git remote add`.
-
-> Dica: depois de clonar em outra máquina, o passo a passo continua o mesmo
-> da seção "Como rodar" acima — criar o `.env` a partir do `.env.example` e
-> rodar `npm install`.
+- League colors and names: `server/src/config.js` → `LEAGUES` object.
+- National team competitions: `server/src/config.js` → `COMPETICOES_INTERNACIONAIS`.
+- Visual identity (color palette, typography, ticker): `client/styles.css`.
